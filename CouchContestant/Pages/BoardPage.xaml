@@ -1,0 +1,36 @@
+<ContentPage xmlns:pageModels="clr-namespace:CouchContestant.PageModels"
+             xmlns:pages="clr-namespace:CouchContestant.Pages"
+             xmlns:control="clr-namespace:CouchContestant.Pages.Controls"
+             x:Class="CouchContestant.Pages.BoardPage"
+             x:DataType="pages:BoardPage"
+             Title="Board"
+             xmlns:converters="clr-namespace:CouchContestant.Converters">
+
+    <ContentPage.Resources>
+        <converters:ScoreConverter x:Key="ScoreConverter" />
+    </ContentPage.Resources>
+
+    <VerticalStackLayout>
+        <HorizontalStackLayout>
+            <Button Text="2X" Margin="0,0,100,0" />
+            <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" HeightRequest="75">
+                <Label Margin="0,20,5,0">Round:</Label>
+                <Label Margin="0,20,0,0" Text="{Binding Round}"/>
+            </HorizontalStackLayout>
+            <Button Text="&#x25B6;" Margin="100,0,0,0" />
+        </HorizontalStackLayout>
+        <control:AmountButton BaseAmount="200" Clicked="AmountButton_Clicked" />
+        <control:AmountButton BaseAmount="400" Clicked="AmountButton_Clicked" />
+        <control:AmountButton BaseAmount="600" Clicked="AmountButton_Clicked" />
+        <control:AmountButton BaseAmount="800" Clicked="AmountButton_Clicked" />
+        <control:AmountButton BaseAmount="1000" Clicked="AmountButton_Clicked" />
+        <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" HeightRequest="75">
+            <Label Margin="0,20,5,0" FontSize="20">Score: $</Label>
+            <Label Margin="0,20,0,0" FontSize="20" Text="{Binding Score}" TextColor="{Binding Text, Source={RelativeSource Self}, Converter={StaticResource ScoreConverter}}"/>
+        </HorizontalStackLayout>
+        <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" HeightRequest="75">
+            <Button x:Name="CorrectButton" Text="Correct" Clicked="CorrectButton_Clicked" Margin="0,0,20,0" WidthRequest="120" />
+            <Button x:Name="IncorrectButton" Text="Incorrect" Clicked="IncorrectButton_Clicked" WidthRequest="120" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

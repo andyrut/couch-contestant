@@ -4,7 +4,6 @@
         xmlns:pageModels="clr-namespace:CouchContestant.PageModels"
         xmlns:models="clr-namespace:CouchContestant.Models"
         x:Class="CouchContestant.Pages.Controls.CategoryChart"
-        x:DataType="pageModels:MainPageModel"
         SemanticProperties.Description="{Binding TodoCategoryData, Converter={controls:ChartDataSemanticConverter}}"
         HeightRequest="{OnIdiom 300, Phone=200}"
         Margin="0, 12"

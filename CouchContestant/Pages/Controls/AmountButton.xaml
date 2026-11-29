@@ -1,0 +1,6 @@
+<Button x:Class="CouchContestant.Pages.Controls.AmountButton"
+    xmlns:controls="clr-namespace:CouchContestant.Pages.Controls"
+    SemanticProperties.Description="Amount"
+    HeightRequest="50"
+    Loaded="Button_Loaded">
+</Button>

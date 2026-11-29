@@ -1,0 +1,9 @@
+<ContentPage x:Class="CouchContestant.Pages.SplashPage"
+             Title="SplashPage" Loaded="ContentPage_Loaded">
+    <VerticalStackLayout>
+        <Label 
+            Text="Welcome to Couch Contestant!"
+            VerticalOptions="Center" 
+            HorizontalOptions="Center" />
+    </VerticalStackLayout>
+</ContentPage>
