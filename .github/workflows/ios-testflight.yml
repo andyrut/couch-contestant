@@ -87,6 +87,22 @@ jobs:
           security find-identity -v -p codesigning "$KEYCHAIN_PATH" |
             grep -F "Apple Distribution: Andy Rutledge (6263ME42W6)"
 
+      - name: Diagnose Apple signing identity
+        run: |
+          echo "Checking certificate in temporary keychain..."
+
+          security find-certificate \
+            -a -c "Apple Distribution" "$KEYCHAIN_PATH"
+
+          echo "Checking valid signing identities..."
+
+          security find-identity \
+            -v -p codesigning "$KEYCHAIN_PATH"
+
+          echo "Checking all available keychains..."
+
+          security find-identity \
+            -v -p codesigning
 
       # 7. Install provisioning profile
       - name: Install provisioning profile
