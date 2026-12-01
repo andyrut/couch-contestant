@@ -65,27 +65,28 @@ jobs:
 
           security import "$RUNNER_TEMP/distribution.p12" \
             -P "$CERTIFICATE_PASSWORD" \
-            -A -t cert -f pkcs12 \
+            -f pkcs12 \
+            -t cert \
             -k "$KEYCHAIN_PATH"
 
           security set-key-partition-list \
             -S apple-tool:,apple:,codesign: \
             -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
 
-          CERTIFICATE_NAME=$(
-            security find-identity -v -p codesigning "$KEYCHAIN_PATH" |
-            sed -n 's/.*"\(Apple Distribution:.*\)"/\1/p' |
-            head -n 1
-          )
+          # Make the temporary keychain available to codesign and MSBuild
+          security list-keychains -d user -s \
+            "$KEYCHAIN_PATH" \
+            "$HOME/Library/Keychains/login.keychain-db"
 
-          if [ -z "$CERTIFICATE_NAME" ]; then
-            echo "Apple Distribution certificate not found."
-            exit 1
-          fi
+          security default-keychain -d user -s "$KEYCHAIN_PATH"
 
-          echo "CERTIFICATE_NAME=$CERTIFICATE_NAME" >> "$GITHUB_ENV"
+          echo "Checking signing identities..."
 
-          echo "Found signing identity: $CERTIFICATE_NAME"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH" |
+            grep -F "Apple Distribution: Andy Rutledge (6263ME42W6)"
+
 
       # 7. Install provisioning profile
       - name: Install provisioning profile
