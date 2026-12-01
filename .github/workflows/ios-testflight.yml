@@ -1,0 +1,44 @@
+
+name: CouchContestant iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-ios:
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install MAUI workloads
+        run: |
+          dotnet workload install maui ios \
+            --version 11.0.100-rc.2.26513.2
+
+      - name: Restore
+        run: |
+          dotnet restore CouchContestant/CouchContestant.csproj
+
+      - name: Build iOS
+        run: |
+          dotnet publish CouchContestant/CouchContestant.csproj \
+            -f net11.0-ios \
+            -c Release \
+            -p:RuntimeIdentifier=ios-arm64 \
+            -p:EnableCodeSigning=false
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: CouchContestant-iOS
+          path: CouchContestant/bin/Release/net11.0-ios/ios-arm64/publish/
