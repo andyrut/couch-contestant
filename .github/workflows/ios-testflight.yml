@@ -1,5 +1,5 @@
 
-name: CouchContestant iOS Build
+name: CouchContestant iOS TestFlight
 
 on:
   workflow_dispatch:
@@ -8,42 +8,185 @@ on:
       - main
 
 jobs:
-  build-ios:
+  build-and-upload:
     runs-on: xcode-27
 
     steps:
+      # 1. Get source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Select Xcode 27.0
       - name: Select Xcode 27.0
         run: |
           sudo xcode-select --switch /Applications/Xcode_27.0.app/Contents/Developer
           xcodebuild -version
 
+      # 3. Install .NET 11
       - name: Setup .NET 11
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.x'
 
+      # 4. Install MAUI workloads
       - name: Install MAUI workloads
         run: |
           dotnet workload install maui ios \
             --version 11.0.100-rc.2.26513.2
 
+      # 5. Restore project
       - name: Restore
         run: |
           dotnet restore CouchContestant/CouchContestant.csproj
 
-      - name: Build iOS
+      # 6. Create temporary signing keychain
+      - name: Install Apple signing certificate
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
+
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          echo "KEYCHAIN_PASSWORD=$KEYCHAIN_PASSWORD" >> "$GITHUB_ENV"
+
+          security create-keychain \
+            -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          security set-keychain-settings \
+            -lut 21600 "$KEYCHAIN_PATH"
+
+          security unlock-keychain \
+            -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          echo "$CERTIFICATE_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/distribution.p12"
+
+          security import "$RUNNER_TEMP/distribution.p12" \
+            -P "$CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+
+          security set-key-partition-list \
+            -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          CERTIFICATE_NAME=$(
+            security find-identity -v -p codesigning "$KEYCHAIN_PATH" |
+            sed -n 's/.*"\(Apple Distribution:.*\)"/\1/p' |
+            head -n 1
+          )
+
+          if [ -z "$CERTIFICATE_NAME" ]; then
+            echo "Apple Distribution certificate not found."
+            exit 1
+          fi
+
+          echo "CERTIFICATE_NAME=$CERTIFICATE_NAME" >> "$GITHUB_ENV"
+
+          echo "Found signing identity: $CERTIFICATE_NAME"
+
+      # 7. Install provisioning profile
+      - name: Install provisioning profile
+        env:
+          PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+
+          echo "$PROFILE_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/profile.mobileprovision"
+
+          security cms -D \
+            -i "$RUNNER_TEMP/profile.mobileprovision" \
+            > "$RUNNER_TEMP/profile.plist"
+
+          PROFILE_UUID=$(
+            /usr/libexec/PlistBuddy \
+              -c "Print UUID" "$RUNNER_TEMP/profile.plist"
+          )
+
+          PROFILE_NAME=$(
+            /usr/libexec/PlistBuddy \
+              -c "Print Name" "$RUNNER_TEMP/profile.plist"
+          )
+
+          cp "$RUNNER_TEMP/profile.mobileprovision" \
+            "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+          echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+
+          echo "Installed profile: $PROFILE_NAME"
+          echo "Profile UUID: $PROFILE_UUID"
+
+      # 8. Build and sign iOS app
+      - name: Build signed iOS IPA
         run: |
           dotnet publish CouchContestant/CouchContestant.csproj \
             -f net11.0-ios \
             -c Release \
             -p:RuntimeIdentifier=ios-arm64 \
-            -p:EnableCodeSigning=false
+            -p:ArchiveOnBuild=true \
+            -p:CodesignKey="$CERTIFICATE_NAME" \
+            -p:CodesignProvision="$PROFILE_UUID" \
+            -p:ApplicationVersion=${{ github.run_number }}
 
-      - name: Upload build output
+      # 9. Locate IPA
+      - name: Find IPA
+        run: |
+          IPA=$(find CouchContestant/bin/Release/net11.0-ios/ios-arm64/publish \
+            -name "*.ipa" -print -quit)
+
+          if [ -z "$IPA" ]; then
+            echo "No IPA file was generated."
+            exit 1
+          fi
+
+          echo "IPA_PATH=$IPA" >> "$GITHUB_ENV"
+          echo "Found IPA: $IPA"
+
+      # 10. Upload IPA to GitHub artifacts
+      - name: Save IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: CouchContestant-iOS
-          path: CouchContestant/bin/Release/net11.0-ios/ios-arm64/publish/
+          path: ${{ env.IPA_PATH }}
+          if-no-files-found: error
+
+      # 11. Install App Store Connect API key
+      - name: Configure App Store Connect API
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+
+          printf '%s' "$API_PRIVATE_KEY" \
+            > "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+
+          chmod 600 \
+            "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+
+      # 12. Upload to TestFlight
+      - name: Upload to App Store Connect
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA_PATH" \
+            --apiKey "$API_KEY_ID" \
+            --apiIssuer "$API_ISSUER_ID"
+
+      # 13. Clean up temporary signing credentials
+      - name: Clean up signing credentials
+        if: always()
+        run: |
+          if [ -n "$KEYCHAIN_PATH" ] && [ -f "$KEYCHAIN_PATH" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+
+          rm -f "$RUNNER_TEMP/distribution.p12"
+          rm -f "$RUNNER_TEMP/profile.mobileprovision"
+          rm -f "$RUNNER_TEMP/profile.plist"
