@@ -144,8 +144,9 @@ jobs:
             -c Release \
             -p:RuntimeIdentifier=ios-arm64 \
             -p:ArchiveOnBuild=true \
-            -p:CodesignKey="$CERTIFICATE_NAME" \
-            -p:CodesignProvision="$PROFILE_UUID" \
+            -p:CodesignKey="Apple Distribution: Andy Rutledge (6263ME42W6)" \
+            -p:CodesignProvision="CouchContestant_AppStore" \
+            -p:TeamId=6263ME42W6 \
             -p:ApplicationVersion=${{ github.run_number }}
 
       # 9. Locate IPA
