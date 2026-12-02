@@ -149,7 +149,8 @@ jobs:
             -p:TeamId=6263ME42W6 \
             -p:ApplicationVersion=${{ github.run_number }} \
             -p:MtouchUseLlvm=false \
-            -p:EnableLLVM=false
+            -p:EnableLLVM=false \
+            -p:Optimize=false
 
       # 9. Locate IPA
       - name: Find IPA
