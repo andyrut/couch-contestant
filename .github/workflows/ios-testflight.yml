@@ -16,10 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Select Xcode 27.0
-      - name: Select Xcode 27.0
+      # 2. Select Xcode 27.2 (required by the .NET 11 iOS workload)
+      - name: Select Xcode 27.2
         run: |
-          sudo xcode-select --switch /Applications/Xcode_27.0.app/Contents/Developer
+          sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer
           xcodebuild -version
 
       # 3. Install .NET 11
