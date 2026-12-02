@@ -31,8 +31,7 @@ jobs:
       # 4. Install MAUI workloads
       - name: Install MAUI workloads
         run: |
-          dotnet workload install maui ios \
-            --version 11.0.100-rc.2.26513.2
+          dotnet workload install maui ios
 
       # 5. Restore project
       - name: Restore
