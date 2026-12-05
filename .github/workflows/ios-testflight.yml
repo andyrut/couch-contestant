@@ -136,7 +136,27 @@ jobs:
           echo "Installed profile: $PROFILE_NAME"
           echo "Profile UUID: $PROFILE_UUID"
 
-      # 8. Build and sign iOS app
+      # 8. Verify the signing identity can sign a small executable
+      - name: Verify signing key access
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          TEST_SOURCE="$RUNNER_TEMP/codesign-preflight.c"
+          TEST_BINARY="$RUNNER_TEMP/codesign-preflight"
+          trap 'rm -f "$TEST_SOURCE" "$TEST_BINARY"' EXIT
+
+          printf 'int main(void) { return 0; }\\n' > "$TEST_SOURCE"
+          clang "$TEST_SOURCE" -o "$TEST_BINARY"
+
+          /usr/bin/codesign --force --timestamp=none \\
+            --sign "Apple Distribution: Andy Rutledge (6263ME42W6)" \\
+            --keychain "$KEYCHAIN_PATH" \\
+            "$TEST_BINARY"
+
+          /usr/bin/codesign --verify --verbose "$TEST_BINARY"
+          echo "Preflight signing succeeded."
+
+      # 9. Build and sign iOS app
       - name: Build signed iOS IPA
         run: |
           dotnet publish CouchContestant/CouchContestant.csproj \
@@ -156,7 +176,7 @@ jobs:
             -p:CodesignKeychain="$KEYCHAIN_PATH" \
             --verbosity normal
 
-      # 9. Locate IPA
+      # 10. Locate IPA
       - name: Find IPA
         run: |
           IPA=$(find CouchContestant/bin/Release/net11.0-ios/ios-arm64/publish \
@@ -170,7 +190,7 @@ jobs:
           echo "IPA_PATH=$IPA" >> "$GITHUB_ENV"
           echo "Found IPA: $IPA"
 
-      # 10. Upload IPA to GitHub artifacts
+      # 11. Upload IPA to GitHub artifacts
       - name: Save IPA artifact
         uses: actions/upload-artifact@v4
         with:
@@ -178,7 +198,7 @@ jobs:
           path: ${{ env.IPA_PATH }}
           if-no-files-found: error
 
-      # 11. Install App Store Connect API key
+      # 12. Install App Store Connect API key
       - name: Configure App Store Connect API
         env:
           API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -192,7 +212,7 @@ jobs:
           chmod 600 \
             "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
 
-      # 12. Upload to TestFlight
+      # 13. Upload to TestFlight
       - name: Upload to App Store Connect
         env:
           API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -204,7 +224,7 @@ jobs:
             --apiKey "$API_KEY_ID" \
             --apiIssuer "$API_ISSUER_ID"
 
-      # 13. Clean up temporary signing credentials
+      # 14. Clean up temporary signing credentials
       - name: Clean up signing credentials
         if: always()
         run: |
