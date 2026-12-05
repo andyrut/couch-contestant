@@ -145,12 +145,12 @@ jobs:
           TEST_BINARY="$RUNNER_TEMP/codesign-preflight"
           trap 'rm -f "$TEST_SOURCE" "$TEST_BINARY"' EXIT
 
-          printf 'int main(void) { return 0; }\\n' > "$TEST_SOURCE"
+          printf 'int main(void) { return 0; }\n' > "$TEST_SOURCE"
           clang "$TEST_SOURCE" -o "$TEST_BINARY"
 
-          /usr/bin/codesign --force --timestamp=none \\
-            --sign "Apple Distribution: Andy Rutledge (6263ME42W6)" \\
-            --keychain "$KEYCHAIN_PATH" \\
+          /usr/bin/codesign --force --timestamp=none \
+            --sign "Apple Distribution: Andy Rutledge (6263ME42W6)" \
+            --keychain "$KEYCHAIN_PATH" \
             "$TEST_BINARY"
 
           /usr/bin/codesign --verify --verbose "$TEST_BINARY"
