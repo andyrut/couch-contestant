@@ -67,7 +67,8 @@ jobs:
             -P "$CERTIFICATE_PASSWORD" \
             -f pkcs12 \
             -t cert \
-            -k "$KEYCHAIN_PATH"
+            -k "$KEYCHAIN_PATH" \
+            -T /usr/bin/codesign
 
           security set-key-partition-list \
             -S apple-tool:,apple:,codesign: \
