@@ -10,6 +10,7 @@ on:
 jobs:
   build-and-upload:
     runs-on: xcode-27
+    timeout-minutes: 30
 
     steps:
       # 1. Get source code
@@ -152,6 +153,7 @@ jobs:
             -p:MtouchUseLlvm=false \
             -p:EnableLLVM=false \
             -p:Optimize=false \
+            -p:CodesignKeychain="$KEYCHAIN_PATH" \
             --verbosity normal
 
       # 9. Locate IPA
