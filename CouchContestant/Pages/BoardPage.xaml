@@ -17,7 +17,7 @@
                 <Label Margin="0,20,5,0">Round:</Label>
                 <Label Margin="0,20,0,0" Text="{Binding Round}"/>
             </HorizontalStackLayout>
-            <Button Text="&#x25B6;" Grid.Column="2" />
+            <Button Text="&#x25B6;" Grid.Column="2" Clicked="RoundButton_Clicked" />
         </Grid>
         <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Grid.Row="1">
             <Label Margin="0,20,5,0" FontSize="32">Score: $</Label>

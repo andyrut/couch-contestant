@@ -1,7 +1,5 @@
 using CouchContestant.Models;
 using CouchContestant.Pages.Controls;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace CouchContestant.Pages;
 
@@ -13,7 +11,21 @@ public partial class BoardPage : ContentPage
         typeof(BoardPage),
         0);
 
-    public int Round { get; set; }
+    public static readonly BindableProperty RoundProperty = BindableProperty.Create(
+        nameof(Round),
+        typeof(int),
+        typeof(BoardPage),
+        1);
+
+    public int Round
+    {
+        get => (int)GetValue(RoundProperty);
+        set
+        {
+            Game.Round = value;
+            SetValue(RoundProperty, value);
+        }
+    }
 
 	public int Score
     {
@@ -62,6 +74,17 @@ public partial class BoardPage : ContentPage
         {
             var otherButton = other as AmountButton;
             otherButton?.BackgroundColor = null;
+        }
+    }
+
+    private void RoundButton_Clicked(object sender, EventArgs e)
+    {
+        Round = Round == 1 ? 2 : 1;
+
+        foreach (var other in this.GetVisualTreeDescendants().Where(x => x is AmountButton))
+        {
+            var otherButton = other as AmountButton;
+            otherButton?.Update();
         }
     }
 }

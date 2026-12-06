@@ -26,6 +26,16 @@ public partial class AmountButton : Button
 
     private void Button_Loaded(object sender, EventArgs e)
     {
+        UpdateText();
+    }
+
+    public void Update()
+    {
+        UpdateText();
+    }
+
+    private void UpdateText()
+    {
         Text = $"${Amount}";
     }
 }
