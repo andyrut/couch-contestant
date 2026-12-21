@@ -17,6 +17,12 @@ public partial class BoardPage : ContentPage
         typeof(BoardPage),
         1);
 
+    public static readonly BindableProperty RoundTextProperty = BindableProperty.Create(
+        nameof(RoundText),
+        typeof(string),
+        typeof(BoardPage),
+        "Round: 1");
+
     public int Round
     {
         get => (int)GetValue(RoundProperty);
@@ -37,14 +43,33 @@ public partial class BoardPage : ContentPage
         }
     }
 
+    public string RoundText
+    {
+        get => (string)GetValue(RoundTextProperty);
+        set
+        {
+            SetValue(RoundTextProperty, value);
+        }
+    }
+
     public int CurrentAmount { get; set; }
 
 	public BoardPage(int round = 1)
 	{
 		Game.Round = Round = round;
-		InitializeComponent();
+        RoundText = $"Round {round}";
+
+        InitializeComponent();
 		BindingContext = this;
 	}
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        var firstAmountButton = this.GetVisualTreeDescendants().First(x => x is AmountButton);
+        AmountButton_Clicked(firstAmountButton, EventArgs.Empty);
+    }
 
     private void CorrectButton_Clicked(object sender, EventArgs e)
     {
@@ -73,13 +98,14 @@ public partial class BoardPage : ContentPage
         foreach (var other in this.GetVisualTreeDescendants().Where(x => (x as AmountButton)?.Amount != amount))
         {
             var otherButton = other as AmountButton;
-            otherButton?.BackgroundColor = null;
+            otherButton?.BackgroundColor = Color.FromRgb(128, 128, 128);
         }
     }
 
-    private void RoundButton_Clicked(object sender, EventArgs e)
+    private void RoundLink_Clicked(object sender, EventArgs e)
     {
         Round = Round == 1 ? 2 : 1;
+        RoundText = $"Round {Round}";
 
         foreach (var other in this.GetVisualTreeDescendants().Where(x => x is AmountButton))
         {

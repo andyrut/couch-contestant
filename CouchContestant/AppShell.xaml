@@ -7,14 +7,6 @@
     Title="Couch Contestant">
 
     <ShellContent
-        Title="Dashboard"
-        Icon="{StaticResource IconDashboard}"
-        ContentTemplate="{DataTemplate pages:SplashPage}"
-        Route="main"
-        SemanticProperties.Description="Splash Screen"
-        SemanticProperties.Hint="Navigate to splash screen"/>
-
-    <ShellContent
         Title="Board"
         ContentTemplate="{DataTemplate pages:BoardPage}"
         Route="board"
