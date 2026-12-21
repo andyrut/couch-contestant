@@ -17,8 +17,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Select Xcode 27.2 (required by the .NET 11 iOS workload)
-      - name: Select Xcode 27.2
+      # 2. Select Xcode 27.3 (required by the .NET 11 iOS workload)
+      - name: Select Xcode 27.3
         run: |
           sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer
           xcodebuild -version
