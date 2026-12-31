@@ -17,12 +17,12 @@
         </Label>
         <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Grid.Row="1">
             <Label Margin="0,20,5,0" FontSize="48">Score: $</Label>
-            <Label Margin="0,20,0,0" FontSize="48" Text="{Binding Score}" TextColor="{Binding Text, Source={RelativeSource Self}, Converter={StaticResource ScoreConverter}}"/>
+            <Label Margin="0,20,0,0" FontSize="48" Text="{Binding Score, StringFormat='{0:N0}'}" TextColor="{Binding Text, Source={RelativeSource Self}, Converter={StaticResource ScoreConverter}}"/>
         </HorizontalStackLayout>
         <Grid HorizontalOptions="Fill" Grid.Row="2" ColumnDefinitions="*,10,*" VerticalOptions="End">
             <VerticalStackLayout HorizontalOptions="Fill" VerticalOptions="Center" Grid.Column="0">
-                <Button x:Name="CorrectButton" Text="Correct" Clicked="CorrectButton_Clicked" Margin="10,0,0,20" HorizontalOptions="Fill" HeightRequest="125" />
-                <Button x:Name="IncorrectButton" Text="Incorrect" Clicked="IncorrectButton_Clicked" Margin="10,0,0,0" HorizontalOptions="Fill" HeightRequest="125" />
+                <Button x:Name="CorrectButton" Text="Correct" Clicked="CorrectButton_Clicked" FontSize="32" Margin="10,0,0,20" HorizontalOptions="Fill" HeightRequest="125" />
+                <Button x:Name="IncorrectButton" Text="Incorrect" Clicked="IncorrectButton_Clicked" FontSize="32" Margin="10,0,0,0" HorizontalOptions="Fill" HeightRequest="125" />
             </VerticalStackLayout>
             <VerticalStackLayout HorizontalOptions="Fill" VerticalOptions="Center" Grid.Column="2">
                 <control:AmountButton BaseAmount="200" Clicked="AmountButton_Clicked" />
